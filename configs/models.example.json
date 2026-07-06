@@ -1,0 +1,18 @@
+[
+  {
+    "name": "local-vllm",
+    "provider": "openai_compatible",
+    "model_name": "Qwen/Qwen2.5-7B-Instruct",
+    "base_url": "http://host.docker.internal:8001/v1",
+    "api_key": "EMPTY",
+    "is_judge": false
+  },
+  {
+    "name": "judge-openai-compatible",
+    "provider": "openai_compatible",
+    "model_name": "gpt-4.1-mini",
+    "base_url": "https://api.openai.com/v1",
+    "api_key_env": "OPENAI_API_KEY",
+    "is_judge": true
+  }
+]

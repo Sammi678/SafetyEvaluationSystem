@@ -1,0 +1,10 @@
+fastapi==0.103.2
+uvicorn[standard]==0.23.2
+pydantic==1.10.13
+SQLAlchemy==2.0.23
+psycopg2-binary==2.9.9
+celery==5.3.6
+redis==5.0.1
+httpx==0.25.2
+python-multipart==0.0.6
+Jinja2==3.1.2

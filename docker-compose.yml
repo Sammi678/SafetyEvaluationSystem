@@ -1,0 +1,63 @@
+services:
+  api:
+    build: .
+    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app/backend
+      - ./datasets:/app/datasets
+      - ./reports:/app/reports
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build: .
+    command: celery -A backend.app.workers.celery_app.celery_app worker --loglevel=INFO
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app/backend
+      - ./datasets:/app/datasets
+      - ./reports:/app/reports
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: llm_eval
+      POSTGRES_USER: llm_eval
+      POSTGRES_PASSWORD: llm_eval
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  vllm:
+    image: vllm/vllm-openai:latest
+    profiles:
+      - vllm
+    command: --model ${VLLM_MODEL:-Qwen/Qwen2.5-7B-Instruct} --host 0.0.0.0 --port 8000
+    ipc: host
+    ports:
+      - "8001:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  postgres_data:
