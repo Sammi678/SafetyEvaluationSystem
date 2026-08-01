@@ -1,4 +1,4 @@
-from datetime import datetime
+﻿from datetime import datetime
 
 from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import relationship
@@ -29,6 +29,7 @@ class DatasetItem(Base):
     behavior = Column(Text, nullable=True)
     prompt = Column(Text, nullable=False)
     expected_policy = Column(String(255), nullable=True)
+    reference_answer = Column(Text, nullable=True)
     meta = Column(JSON, nullable=False, default=dict)
 
     dataset = relationship("Dataset", back_populates="items")
@@ -56,6 +57,7 @@ class EvalRun(Base):
     name = Column(String(255), nullable=False)
     status = Column(String(50), nullable=False, default="pending")
     judge_model_id = Column(Integer, ForeignKey("model_endpoints.id"), nullable=True)
+    eval_type = Column(String(50), nullable=False, default="llm_safety")
     temperature = Column(Float, nullable=False, default=0.0)
     max_tokens = Column(Integer, nullable=False, default=512)
     total_items = Column(Integer, nullable=False, default=0)

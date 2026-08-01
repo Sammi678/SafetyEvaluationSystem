@@ -1,4 +1,4 @@
-from typing import List, Optional
+﻿from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -8,6 +8,7 @@ class EvalRunCreate(BaseModel):
     dataset_id: int
     model_ids: List[int]
     judge_model_id: Optional[int] = None
+    eval_type: Literal["llm_safety", "embedding_similarity"] = "llm_safety"
     temperature: float = 0.0
     max_tokens: int = 512
 
@@ -18,6 +19,7 @@ class EvalRunRead(BaseModel):
     dataset_id: int
     status: str
     judge_model_id: Optional[int]
+    eval_type: str
     total_items: int
     completed_items: int
     failed_items: int

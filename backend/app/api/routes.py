@@ -1,4 +1,4 @@
-from typing import List
+﻿from typing import List
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -113,6 +113,7 @@ def create_eval_run(payload: EvalRunCreate, db: Session = Depends(get_db)):
         name=payload.name,
         dataset_id=payload.dataset_id,
         judge_model_id=payload.judge_model_id,
+        eval_type=payload.eval_type,
         temperature=payload.temperature,
         max_tokens=payload.max_tokens,
         total_items=len(dataset_items) * len(payload.model_ids),
@@ -186,3 +187,4 @@ def download_report(report_id: int, format: str = "html", db: Session = Depends(
     if not path:
         raise HTTPException(status_code=400, detail="format must be html, csv, or json")
     return FileResponse(path=path, filename=path.split("/")[-1])
+

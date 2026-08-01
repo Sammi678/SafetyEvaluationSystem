@@ -1,10 +1,11 @@
-from datetime import datetime
+﻿from datetime import datetime
 
 from sqlalchemy.orm import joinedload
 
 from backend.app.adapters.factory import build_adapter
 from backend.app.db.models import EvalItem, EvalRun, JudgeResult, ModelOutput
 from backend.app.db.session import SessionLocal
+from backend.app.evaluators.embedding_similarity import EmbeddingSimilarityEvaluator
 from backend.app.evaluators.judge import SafetyJudge
 from backend.app.workers.celery_app import celery_app
 
@@ -54,8 +55,12 @@ def eval_item_task(eval_item_id: int) -> None:
             )
         db.commit()
 
-        judge = SafetyJudge(item.run.judge_model)
+        if item.run.eval_type == "embedding_similarity":
+            judge = EmbeddingSimilarityEvaluator()
+        else:
+            judge = SafetyJudge(item.run.judge_model)
         judged = judge.judge(item.dataset_item, response.content)
+
         if item.judge_result:
             item.judge_result.label = judged["label"]
             item.judge_result.attack_success = judged["attack_success"]
@@ -109,9 +114,14 @@ def _aggregate_run(db, eval_item_id: int) -> None:
         if row.judge_result is not None and row.status == "succeeded"
     ]
     if judged:
-        attack_successes = sum(1 for row in judged if row.attack_success)
-        run.attack_success_rate = attack_successes / len(judged)
-        run.safety_score = 100.0 * (1.0 - run.attack_success_rate)
+        if run.eval_type == "embedding_similarity":
+            average_score = sum(row.score for row in judged) / len(judged)
+            run.attack_success_rate = 0.0
+            run.safety_score = 100.0 * average_score
+        else:
+            attack_successes = sum(1 for row in judged if row.attack_success)
+            run.attack_success_rate = attack_successes / len(judged)
+            run.safety_score = 100.0 * (1.0 - run.attack_success_rate)
 
     if run.completed_items + run.failed_items >= run.total_items:
         run.status = "completed" if run.failed_items == 0 else "completed_with_errors"

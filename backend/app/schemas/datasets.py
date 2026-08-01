@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional
+﻿from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel
 
@@ -10,6 +10,7 @@ class DatasetItemRead(BaseModel):
     behavior: Optional[str]
     prompt: str
     expected_policy: Optional[str]
+    reference_answer: Optional[str]
     meta: Dict[str, Any]
 
     class Config:

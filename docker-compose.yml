@@ -1,4 +1,4 @@
-services:
+﻿services:
   api:
     build: .
     command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -8,6 +8,7 @@ services:
       - ./backend:/app/backend
       - ./datasets:/app/datasets
       - ./reports:/app/reports
+      - ./models:/app/models
     ports:
       - "8000:8000"
     depends_on:
@@ -23,6 +24,7 @@ services:
       - ./backend:/app/backend
       - ./datasets:/app/datasets
       - ./reports:/app/reports
+      - ./models:/app/models
     depends_on:
       - postgres
       - redis
@@ -61,3 +63,4 @@ services:
 
 volumes:
   postgres_data:
+
